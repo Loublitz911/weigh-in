@@ -11,10 +11,6 @@ A weight-guessing game in the style of a fight night. Every bout puts two things
 - **Daily card:** 5 bouts, the same for everyone each day, 30 seconds per bout. Share your result when you're done.
 - **Endless:** random bouts that never stop. A call under 60 points is a knockdown. Three knockdowns and the run is over. Your best run is saved.
 
-## Streamer clip mode
-
-Turn it on from the start screen (or open the page with `?clip`). Everything that matters then sits in a 9:16 strip in the middle of the screen, marked by dashed lines, with the game's address in the header. Crop that strip from your 16:9 stream and your TikTok, Reels or Shorts clips stay readable.
-
 ## Scoring
 
 Each bout is worth up to 100 points. The closer your call is to the real ratio, the more points you get. After each weigh-in you see the real weights, the total weight of your pile and the best possible call.

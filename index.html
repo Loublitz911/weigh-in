@@ -106,47 +106,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline
 .modal ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:rotate(-3deg) scale(.4);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
-/* Streamer clip mode: everything that matters sits in a centered 9:16 strip, sized by screen height, so a vertical crop of a 16:9 stream stays readable. */
-.clipurl{display:none;font-family:var(--body);font-weight:700;text-transform:none;letter-spacing:0}
-body.clip{--col:min(100vw,56.25vh)}
-body.clip .mast-in,body.clip .ring{max-width:var(--col)}
-body.clip .mast-in{padding-block:1vh}
-body.clip .brand{font-size:4.4vh}
-body.clip .meta{font-size:1.7vh}
-body.clip #cardNo,body.clip #howBtn{display:none}
-body.clip .clipurl{display:inline}
-body.clip::before,body.clip::after{content:"";position:fixed;top:0;bottom:0;width:0;border-left:2px dashed color-mix(in srgb,var(--ink) 16%,transparent);pointer-events:none;z-index:5}
-body.clip::before{left:calc(50% - var(--col) / 2)}
-body.clip::after{left:calc(50% + var(--col) / 2)}
-body.clip main.ring{gap:1.3vh;padding-block:1.3vh 2vh}
-body.clip #scrBout{gap:1.2vh}
-body.clip h1{font-size:6.4vh}
-body.clip .boutbar{padding-bottom:.6vh}
-body.clip .boutbar .l{font-size:3vh}
-body.clip .boutbar .c{font-size:1.5vh}
-body.clip .clock{font-size:4vh}
-body.clip .runbar{font-size:2.4vh}
-body.clip .runbar .lives{font-size:1.5vh}
-body.clip .pips i{width:1.5vh;height:1.5vh;border-width:.3vh}
-body.clip .arena{grid-template-columns:1fr 1fr;gap:1.2vh}
-body.clip .scalewrap{grid-column:1/-1;grid-row:1;width:42vh;max-width:100%;justify-self:center}
-body.clip .fighter{padding:1vh;gap:.3vh;border-top-width:.6vh}
-body.clip .fighter .tag{font-size:1.4vh}
-body.clip .fighter .emoji{font-size:6vh}
-body.clip .fighter .name{font-size:3vh}
-body.clip .fighter .weight{font-size:2.1vh}
-body.clip .fighter .pile{font-size:1.8vh}
-body.clip .question{font-size:3.4vh}
-body.clip .stepper{border-width:.3vh}
-body.clip .stepper button{width:5.4vh;font-size:2.4vh}
-body.clip .stepper input{min-width:10vh;font-size:5vh;border-inline-width:.3vh}
-body.clip .btn{font-size:2.8vh;padding:1vh 2.4vh}
-body.clip .keys{display:none}
-body.clip .reveal{gap:1vh}
-body.clip .verdict{font-size:6.4vh}
-body.clip .facts{font-size:1.9vh}
-body.clip .facts b{font-size:2.5vh}
-body.clip #scrBout.revealed .question{display:none}
 @media (max-width:760px){.arena{grid-template-columns:1fr 1fr}.scalewrap{grid-column:1/-1;grid-row:1}.boutbar .l{font-size:1.4rem}}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.bigbtn,.btn{transition:none}}
 </style>
@@ -155,7 +114,7 @@ body.clip #scrBout.revealed .question{display:none}
 <header class="mast">
   <div class="mast-in">
     <div class="brand">Weigh<span>-In</span></div>
-    <div class="meta"><span class="clipurl">loublitz911.github.io/weigh-in</span><span id="cardNo"></span><button class="textbtn" id="howBtn" type="button">How to play</button></div>
+    <div class="meta"><span id="cardNo"></span><button class="textbtn" id="howBtn" type="button">How to play</button></div>
   </div>
 </header>
 
@@ -168,7 +127,6 @@ body.clip #scrBout.revealed .question{display:none}
       <button class="bigbtn" id="dailyBtn" type="button"><span id="dailyLabel">Daily card</span><small>5 bouts · same for everyone · 30 s per bout</small></button>
       <button class="bigbtn alt" id="endlessBtn" type="button"><span>Endless</span><small id="endlessBest">Bout after bout · 3 knockdowns and you're out</small></button>
     </div>
-    <div><button class="textbtn" id="clipBtn" type="button" aria-pressed="false">Streamer clip mode: off</button></div>
     <p class="note" id="liveNote">Connecting to today's scores …</p>
   </section>
 
@@ -230,7 +188,6 @@ body.clip #scrBout.revealed .question{display:none}
       <li>Hit the weigh-in. The scale tips, the real weights show up, and you score up to 100 points.</li>
       <li>Daily card: 5 bouts, the same for everyone, 30 seconds each. One try per day.</li>
       <li>Endless: random bouts that never stop. A call under 60 points is a knockdown. After 3 knockdowns the run is over. Chase your best score.</li>
-      <li>Streaming? Turn on streamer clip mode on the start screen. Everything important then sits in a 9:16 strip in the middle of the screen (the dashed lines), so vertical clips for TikTok, Reels or Shorts stay readable.</li>
       <li>Weights are rounded typical values.</li>
     </ul>
     <button class="btn" id="howClose" type="button" style="align-self:flex-start">Got it</button>
@@ -414,7 +371,7 @@ function renderBout(){const b=card[bi];phase="call";
   $("hWeight").hidden=true;$("lWeight").hidden=true;$("lTotal").hidden=true;$("nTag").textContent="?";
   const q=$("question");q.textContent="How many ";const e1=document.createElement("em");e1.textContent=b.l.plural;q.append(e1," weigh as much as one ");
   const e2=document.createElement("em");e2.textContent=inSentence(b.h);q.append(e2,"?");
-  $("scrBout").classList.remove("revealed");$("controls").hidden=false;$("reveal").hidden=true;$("guess").value="1";cancelAnimationFrame(animId);setAngle(0);drawPans(b,1);renderRun();startTimer();
+  $("controls").hidden=false;$("reveal").hidden=true;$("guess").value="1";cancelAnimationFrame(animId);setAngle(0);drawPans(b,1);renderRun();startTimer();
   setTimeout(()=>$("guess").focus({preventScroll:true}),30)}
 function startTimer(){clearInterval(timerId);deadline=Date.now()+SECS*1000;tick();timerId=setInterval(tick,200)}
 function tick(){const left=Math.max(0,deadline-Date.now());$("clock").textContent=Math.ceil(left/1000);$("clock").classList.toggle("low",left<8000);
@@ -425,7 +382,7 @@ $("callBtn").onclick=call;
 function setVerdict(t){const v=$("verdict");v.textContent=t;v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop")}
 function facts(parts){const f=$("facts");f.textContent="";parts.forEach(p=>{if(typeof p==="string")f.append(p);else{const e=document.createElement("b");e.textContent=p.b;f.append(e)}})}
 function weighSolo(n){const b=card[bi],p=scoreOf(n,b.ratio),best=bestN(b.ratio);phase="reveal";
-  $("scrBout").classList.add("revealed");$("controls").hidden=true;$("reveal").hidden=false;
+  $("controls").hidden=true;$("reveal").hidden=false;
   $("hWeight").hidden=false;$("lWeight").hidden=false;$("hWeight").textContent=fmtG(b.h.g);$("lWeight").textContent=fmtG(b.l.g);
   $("nTag").textContent=n;drawPans(b,n);
   document.querySelector("#panL .load").appendChild(txt(0,110,15,metric(b.h.g),"var(--ink)"));
@@ -476,12 +433,6 @@ function showEnd(saved){show("scrEnd");const L=$("endList");L.textContent="";$("
 $("copyBtn").onclick=()=>{const t=$("shareText").textContent;
   const sel=()=>{const r=document.createRange();r.selectNodeContents($("shareText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Selected. Press Ctrl/⌘+C to copy."};
   try{navigator.clipboard.writeText(t).then(()=>{$("copyMsg").textContent="Copied."},sel)}catch(e){sel()}};
-
-/* Streamer clip mode */
-let clip=store.get("clip",false)||new URLSearchParams(location.search).has("clip");
-function applyClip(){document.body.classList.toggle("clip",clip);$("clipBtn").textContent=`Streamer clip mode: ${clip?"on":"off"}`;$("clipBtn").setAttribute("aria-pressed",String(clip))}
-$("clipBtn").onclick=()=>{clip=!clip;store.set("clip",clip);applyClip()};
-applyClip();
 
 /* Menu */
 $("dailyBtn").onclick=()=>{const done=store.get("day:"+DAY,null);if(done&&Array.isArray(done.results)){mode="daily";showEnd(done.results);return}startCard("daily")};
