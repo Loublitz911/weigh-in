@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weigh-In</title>
+<meta name="description" content="A daily weight-guessing game. How many tennis balls weigh as much as one basketball? Call it, weigh in, and see if the scale tips your way.">
+<meta name="theme-color" content="#FFD21F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Weigh-In">
+<meta property="og:description" content="A daily weight-guessing game. How many tennis balls weigh as much as one basketball? Call it, weigh in, and see if the scale tips your way.">
+<meta property="og:url" content="https://loublitz911.github.io/weigh-in/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141210'/%3E%3Cpath d='M32 10v40M14 20h36M14 20l-8 16h16zM50 20l-8 16h16zM22 52h20' fill='none' stroke='%23FFD21F' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: fight-poster masthead in yellow, then a dark "ring" stage that fits one 16:9 screen: heavyweight | scale | lightweight, call below. Single deliberate dark look. */
+:root{
+  --bg:#141210; --panel:#1F1C19; --panel2:#2A2622; --line:#433C34; --ink:#F4F1EA; --muted:#ABA295;
+  --yellow:#FFD21F; --on-yellow:#141210; --red:#EC3A2E; --blue:#3D74FF; --good:#43D17A; --bad:#FF5A47;
+  --display:"Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
+  --body:"Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.4;font-weight:500;
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.6px);background-size:7px 7px}
+.mast{background:var(--yellow);color:var(--on-yellow);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);border-bottom:6px solid var(--on-yellow)}
+.mast-in,.ring{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mast-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand{font-family:var(--display);font-weight:900;font-size:clamp(2rem,6vw,3rem);line-height:.9;letter-spacing:.01em;text-transform:uppercase}
+.brand span{display:inline-block;transform:skewX(-8deg);background:var(--on-yellow);color:var(--yellow);padding:0 .12em;margin-left:.08em}
+.meta{display:flex;align-items:center;gap:14px;font-family:var(--display);font-weight:800;font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em}
+.ring{padding-block:20px 40px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);text-transform:uppercase;margin:0;line-height:.95;text-wrap:balance}
+h1{font-size:clamp(2.8rem,9vw,5.6rem);font-weight:900;letter-spacing:.005em}
+h1 em{font-style:normal;color:var(--yellow)}
+p{margin:0}
+.kicker{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;color:var(--yellow)}
+.lede{max-width:58ch;color:var(--muted);font-size:1.1rem}
+.note{color:var(--muted);font-size:.95rem}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.textbtn{background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:0;font-weight:700}
+.mast .textbtn{color:var(--on-yellow)}
+.startgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:820px}
+.bigbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:0;padding:18px 20px;color:var(--on-yellow);background:var(--yellow);box-shadow:6px 6px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.bigbtn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+.bigbtn:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.bigbtn span{font-family:var(--display);font-weight:900;font-size:2.2rem;line-height:1;text-transform:uppercase}
+.bigbtn small{font-size:1rem;font-weight:600}
+.bigbtn.alt{background:var(--red);color:#fff}
+.btn{border:0;background:var(--yellow);color:var(--on-yellow);font-family:var(--display);font-weight:900;font-size:1.6rem;text-transform:uppercase;padding:10px 26px;box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:3px solid var(--ink);font-size:1.2rem;padding:8px 18px}
+.boutbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;border-bottom:3px solid var(--line);padding-bottom:8px}
+.boutbar .l{font-family:var(--display);font-weight:900;font-size:1.8rem;text-transform:uppercase}
+.boutbar .c{font-family:var(--display);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);font-size:1.05rem;text-align:center}
+.clock{justify-self:end;font-family:var(--display);font-weight:900;font-size:2.6rem;line-height:.9;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.clock.low{color:var(--bad)}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:center}
+.fighter{background:var(--panel);border-top:6px solid var(--yellow);padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}
+.fighter.light{border-top-color:var(--ink)}
+.fighter .tag{font-family:var(--display);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.95rem;color:var(--muted)}
+.fighter .emoji{font-size:clamp(3rem,8vw,5rem);line-height:1.1}
+.fighter .name{font-family:var(--display);font-weight:900;font-size:clamp(1.5rem,3.4vw,2.2rem);text-transform:uppercase;line-height:.95;overflow-wrap:anywhere}
+.fighter .weight{font-family:var(--display);font-weight:800;font-size:1.5rem;color:var(--yellow);font-variant-numeric:tabular-nums}
+.fighter .pile{font-family:var(--display);font-weight:900;font-size:1.3rem;text-transform:uppercase;background:var(--yellow);color:var(--on-yellow);padding:4px 12px;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.05}
+.fighter .pile span{display:block}
+.scalewrap svg{width:100%;height:auto;display:block;max-width:100%}
+.question{font-size:clamp(1.7rem,4.4vw,2.7rem);font-weight:900;text-align:center}
+.question em{font-style:normal;color:var(--yellow)}
+.callrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+.stepper{display:flex;align-items:stretch;border:3px solid var(--ink)}
+.stepper button{background:var(--panel2);color:var(--ink);border:0;font-family:var(--display);font-weight:900;font-size:1.5rem;width:56px}
+.stepper button:hover{background:var(--line)}
+.stepper input{width:3.2ch;min-width:110px;text-align:center;border:0;border-inline:3px solid var(--ink);background:var(--bg);color:var(--yellow);font-family:var(--display);font-weight:900;font-size:3.2rem;line-height:1;padding:4px 0}
+.stepper input:focus{outline:none;background:#000}
+.keys{width:100%;text-align:center;font-size:.9rem;color:var(--muted)}
+.runbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;font-family:var(--display);font-weight:900;font-size:1.5rem;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.runbar .lives{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:1.1rem;letter-spacing:.06em}
+.pips{display:inline-flex;gap:10px}
+.pips i{width:18px;height:18px;border:3px solid var(--red);transform:rotate(45deg)}
+.pips i.on{background:var(--red)}
+.runbar .best{color:var(--muted)}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.verdict{font-family:var(--display);font-weight:900;font-size:clamp(2.6rem,8vw,4.6rem);line-height:.9;text-transform:uppercase;color:var(--yellow);transform:rotate(-3deg)}
+.facts{font-size:1.15rem}
+.facts b{font-family:var(--display);font-weight:900;font-size:1.5rem;color:var(--yellow);font-variant-numeric:tabular-nums}
+.card{background:var(--panel);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.ruled{border-top:6px solid var(--yellow)}
+.sumlist{display:flex;flex-direction:column}
+.sumitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:2px solid var(--line)}
+.sumitem:first-child{border-top:0}
+.sumitem .t{font-family:var(--display);font-weight:800;font-size:1.25rem;text-transform:uppercase}
+.sumitem .p{font-family:var(--display);font-weight:900;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.big{font-family:var(--display);font-weight:900;font-size:clamp(3.5rem,12vw,6rem);line-height:.85;color:var(--yellow);font-variant-numeric:tabular-nums}
+.share{font-family:var(--body);white-space:pre-wrap;background:var(--bg);border:2px dashed var(--line);padding:12px;font-size:1.05rem}
+.endgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .card{max-width:560px;max-height:88vh;overflow:auto;border-top:6px solid var(--yellow)}
+.modal ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:rotate(-3deg) scale(.4);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+@media (max-width:760px){.arena{grid-template-columns:1fr 1fr}.scalewrap{grid-column:1/-1;grid-row:1}.boutbar .l{font-size:1.4rem}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.bigbtn,.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div class="brand">Weigh<span>-In</span></div>
+    <div class="meta"><span id="cardNo"></span><button class="textbtn" id="howBtn" type="button">How to play</button></div>
+  </div>
+</header>
+
+<main class="ring">
+  <section id="scrStart" class="ring" style="padding:0">
+    <p class="kicker">Tonight · 5 bouts · one scale</p>
+    <h1>One thing per side.<br><em>You call the weight.</em></h1>
+    <p class="lede">Every bout puts two things on the scale. Guess how many of the light one it takes to match the heavy one. The closer your call, the bigger the hit.</p>
+    <div class="startgrid">
+      <button class="bigbtn" id="dailyBtn" type="button"><span id="dailyLabel">Daily card</span><small>5 bouts · same for everyone · 30 s per bout</small></button>
+      <button class="bigbtn alt" id="endlessBtn" type="button"><span>Endless</span><small id="endlessBest">Bout after bout · 3 knockdowns and you're out</small></button>
+    </div>
+    <p class="note" id="liveNote">Connecting to today's scores …</p>
+  </section>
+
+  <section id="scrBout" class="ring" style="padding:0" hidden>
+    <div class="boutbar"><span class="l" id="boutNo"></span><span class="c" id="cat"></span><span class="clock" id="clock"></span></div>
+    <div class="runbar" id="runbar" hidden><span id="runScore"></span><span class="lives">Knockdowns left<span class="pips" id="runLives"></span></span><span class="best" id="runBest"></span></div>
+    <div class="arena">
+      <div class="fighter heavy"><span class="tag">Heavyweight · ×1</span><div class="emoji" id="hEmoji"></div><div class="name" id="hName"></div><div class="weight" id="hWeight" hidden></div></div>
+      <div class="scalewrap">
+        <svg id="scale" viewBox="0 0 360 230" role="img" aria-label="Balance scale">
+          <path d="M138 222h84l-16-20h-52z" fill="var(--ink)"/>
+          <rect x="175" y="62" width="10" height="142" fill="var(--ink)"/>
+          <g id="beam"><rect x="48" y="56" width="264" height="12" fill="var(--yellow)" stroke="var(--on-yellow)" stroke-width="2"/><circle cx="180" cy="62" r="11" fill="var(--ink)"/><path d="M176 62 L180 20 L184 62z" fill="var(--yellow)"/></g>
+          <g id="panL"><path d="M0 0L-44 70M0 0L44 70" stroke="var(--muted)" stroke-width="2"/><g class="load"></g><path d="M-56 70h112l-14 18h-84z" fill="var(--yellow)" stroke="var(--on-yellow)" stroke-width="2"/></g>
+          <g id="panR"><path d="M0 0L-44 70M0 0L44 70" stroke="var(--muted)" stroke-width="2"/><g class="load"></g><path d="M-56 70h112l-14 18h-84z" fill="var(--ink)" stroke="var(--on-yellow)" stroke-width="2"/></g>
+        </svg>
+      </div>
+      <div class="fighter light"><span class="tag">Lightweight · ×<b id="nTag">?</b></span><div class="emoji" id="lEmoji"></div><div class="name" id="lName"></div><div class="weight" id="lWeight" hidden></div><div class="pile" id="lTotal" hidden></div></div>
+    </div>
+    <h2 class="question" id="question"></h2>
+    <div id="controls" class="callrow">
+      <div class="stepper">
+        <button type="button" id="m10" aria-label="Minus ten">−10</button><button type="button" id="m1" aria-label="Minus one">−1</button>
+        <input id="guess" inputmode="numeric" autocomplete="off" aria-label="Your call" value="1">
+        <button type="button" id="p1" aria-label="Plus one">+1</button><button type="button" id="p10" aria-label="Plus ten">+10</button>
+      </div>
+      <button class="btn" id="callBtn" type="button">Weigh in</button>
+      <p class="keys">Keys: ↑ ↓ change by 1 · Shift + ↑ ↓ by 10 · Enter to weigh in</p>
+    </div>
+    <div id="reveal" class="reveal" hidden>
+      <div class="verdict" id="verdict"></div>
+      <p class="facts" id="facts"></p>
+      <button class="btn" id="nextBtn" type="button">Next bout</button>
+    </div>
+  </section>
+
+  <section id="scrEnd" class="ring" style="padding:0" hidden>
+    <p class="kicker" id="endKicker"></p>
+    <h1 id="endTitle"></h1>
+    <div class="endgrid">
+      <div class="card ruled"><div class="big" id="endBig"></div><div class="sumlist" id="endList"></div></div>
+      <div class="card">
+        <h3 style="font-size:1.6rem">Share the card</h3>
+        <div class="share" id="shareText"></div>
+        <div class="callrow" style="justify-content:flex-start"><button class="btn" id="copyBtn" type="button" style="font-size:1.2rem">Copy result</button><span class="note" id="copyMsg" role="status"></span></div>
+        <p class="note" id="endNote"></p>
+      </div>
+    </div>
+    <div class="callrow" style="justify-content:flex-start"><button class="btn ghost" id="homeBtn" type="button">Main menu</button><button class="btn ghost" id="rematchBtn" type="button">Rematch</button></div>
+  </section>
+</main>
+
+<div class="modal" id="howModal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <h2 id="howTitle" style="font-size:2rem">How to play</h2>
+    <ul>
+      <li>Each bout has a heavyweight on the left and a lightweight on the right.</li>
+      <li>Call how many lightweights it takes to balance one heavyweight. Example: how many tennis balls weigh as much as one basketball?</li>
+      <li>Hit the weigh-in. The scale tips, the real weights show up, and you score up to 100 points.</li>
+      <li>Daily card: 5 bouts, the same for everyone, 30 seconds each. One try per day.</li>
+      <li>Endless: random bouts that never stop. A call under 60 points is a knockdown. After 3 knockdowns the run is over. Chase your best score.</li>
+      <li>Weights are rounded typical values.</li>
+    </ul>
+    <button class="btn" id="howClose" type="button" style="align-self:flex-start">Got it</button>
+  </div>
+</div>
+
+<script>
+/* Fighters: Name|Plural|typical weight in grams|emoji */
+const DIVISIONS=[
+ {key:"animals",label:"Animal division",data:`Blue whale|blue whales|150000000|🐋
+African elephant|African elephants|6000000|🐘
+Rhino|rhinos|2300000|🦏
+Hippo|hippos|1500000|🦛
+Giraffe|giraffes|1000000|🦒
+Bison|bison|700000|🦬
+Cow|cows|650000|🐄
+Horse|horses|500000|🐎
+Camel|camels|500000|🐪
+Zebra|zebras|350000|🦓
+Grizzly bear|grizzly bears|300000|🐻
+Tiger|tigers|220000|🐅
+Lion|lions|190000|🦁
+Gorilla|gorillas|160000|🦍
+Pig|pigs|150000|🐖
+Giant panda|giant pandas|100000|🐼
+Human|humans|75000|🧍
+Sheep|sheep|70000|🐑
+Kangaroo|kangaroos|60000|🦘
+Wolf|wolves|40000|🐺
+Labrador|Labradors|30000|🐕
+Emperor penguin|emperor penguins|30000|🐧
+Beaver|beavers|20000|🦫
+Turkey|turkeys|9000|🦃
+Koala|koalas|9000|🐨
+Fox|foxes|6000|🦊
+Sloth|sloths|5000|🦥
+House cat|house cats|4500|🐈
+Chicken|chickens|2500|🐔
+Rabbit|rabbits|2000|🐇
+Duck|ducks|1200|🦆
+Hedgehog|hedgehogs|800|🦔
+Squirrel|squirrels|400|🐿️
+Rat|rats|300|🐀
+Hamster|hamsters|120|🐹
+Mouse|mice|20|🐁`},
+ {key:"sports",label:"Sports gear division",data:`Bowling ball|bowling balls|7000|🎳
+Skateboard|skateboards|3500|🛹
+Basketball|basketballs|620|🏀
+Rugby ball|rugby balls|440|🏉
+Soccer ball|soccer balls|430|⚽
+American football|American footballs|410|🏈
+Boxing glove|boxing gloves|284|🥊
+Volleyball|volleyballs|270|🏐
+Frisbee|frisbees|175|🥏
+Pool ball|pool balls|170|🎱
+Hockey puck|hockey pucks|165|🏒
+Cricket ball|cricket balls|160|🏏
+Baseball|baseballs|145|⚾
+Tennis ball|tennis balls|58|🎾
+Golf ball|golf balls|46|⛳
+Dart|darts|22|🎯
+Shuttlecock|shuttlecocks|5|🏸
+Ping pong ball|ping pong balls|2.7|🏓`},
+ {key:"tech",label:"Gaming & tech division",data:`27-inch monitor|27-inch monitors|6000|🖥️
+PS5 (disc edition)|PS5s|4500|💿
+Laptop|laptops|1500|💻
+Mechanical keyboard|mechanical keyboards|1000|⌨️
+Studio microphone|studio microphones|765|🎙️
+Nintendo Switch|Nintendo Switches|400|🕹️
+Gaming headset|gaming headsets|300|🎧
+Game controller|game controllers|280|🎮
+Smartphone|smartphones|200|📱
+Webcam|webcams|160|📷
+Ultralight gaming mouse|ultralight gaming mice|60|🖱️
+AA battery|AA batteries|23|🔋
+Credit card|credit cards|5|💳`},
+ {key:"kitchen",label:"Kitchen & everyday division",data:`Watermelon|watermelons|5000|🍉
+Brick|bricks|2700|🧱
+Pineapple|pineapples|1500|🍍
+Coconut|coconuts|1000|🥥
+Loaf of bread|loaves of bread|500|🍞
+Can of soda (full)|cans of soda|370|🥫
+Apple|apples|180|🍎
+Banana|bananas|120|🍌
+Donut|donuts|70|🍩
+Egg|eggs|60|🥚
+Strawberry|strawberries|15|🍓
+US quarter|US quarters|5.7|🪙
+Sheet of paper|sheets of paper|5|📄
+Paperclip|paperclips|1|📎`}
+];
+DIVISIONS.forEach(d=>{d.items=d.data.split("\n").map(l=>{const[n,pl,g,e]=l.split("|");return{name:n,plural:pl,g:+g,emoji:e}})});
+</script>
+
+<script>
+/* Engine: cards, bouts, scoring */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const MINR=2.5,MAXR=45,LN=Math.log(2.5);
+function makeBout(r,div,used){for(let t=0;t<800;t++){const a=div.items[Math.floor(r()*div.items.length)],b=div.items[Math.floor(r()*div.items.length)];
+    if(a===b||a.emoji===b.emoji||used.has(a.name)||used.has(b.name))continue;
+    const h=a.g>=b.g?a:b,l=a.g>=b.g?b:a,ratio=h.g/l.g;if(ratio<MINR||ratio>MAXR)continue;
+    used.add(h.name);used.add(l.name);return{div,h,l,ratio}}return null}
+function makeCard(seed){const r=rng(seed);const order=shuffle(r,[0,1,2,3]).concat([Math.floor(r()*4)]);const used=new Set();
+  return order.map(i=>makeBout(r,DIVISIONS[i],used)).filter(Boolean)}
+const scoreOf=(n,ratio)=>Math.max(0,Math.round(100*(1-Math.abs(Math.log(n/ratio))/LN)));
+const bestN=ratio=>{const f=Math.max(1,Math.floor(ratio)),c=Math.ceil(ratio);return scoreOf(f,ratio)>=scoreOf(c,ratio)?f:c};
+const verdictOf=p=>p>=95?"Knockout!":p>=80?"Clean hit":p>=60?"Split decision":p>=30?"On the ropes":"Down for the count";
+const squareOf=p=>p>=95?"🟩":p>=80?"🟨":p>=60?"🟧":"🟥";
+const rankOf=t=>t>=450?"Undisputed champ":t>=380?"Title contender":t>=300?"Solid pro":t>=200?"Club fighter":"Back to the gym";
+const inSentence=it=>/^[a-z]/.test(it.plural)?it.name.charAt(0).toLowerCase()+it.name.slice(1):it.name;
+const num=(v,d)=>v.toLocaleString("en-US",{maximumFractionDigits:d});
+function metric(g){return g>=1e6?num(g/1e6,g<1e7?2:1)+" t":g>=1000?num(g/1000,g<1e4?2:1)+" kg":num(g,1)+" g"}
+function fmtG(g){const lb=g/453.592;return metric(g)+" · "+(lb>=1?num(lb,lb>=100?0:1)+" lb":num(g/28.3495,1)+" oz")}
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const NOW=new Date();const DAY=dayKey(NOW);
+const DAYNUM=Math.round((new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate())-new Date(2026,10,30))/864e5)+1;
+</script>
+
+<script>
+/* UI */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("weighin:"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("weighin:"+k,JSON.stringify(v))}catch(e){}}};
+let PID=store.get("pid",null);if(!PID){PID="p"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);store.set("pid",PID)}
+const DAILY=makeCard(DAYNUM*92821+3);
+const SECS=30,LIVES=3,KD=60,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,SVGNS="http://www.w3.org/2000/svg";
+let mode="daily",card=DAILY,bi=0,results=[],timerId=null,deadline=0,angle=0,animId=null,phase="call";
+let run={score:0,lives:LIVES,used:new Set(),rng:null,newBest:false};
+let db=null,others=[];
+const fmtInt=v=>v.toLocaleString("en-US");
+
+$("cardNo").textContent="Card #"+DAYNUM;
+function renderStart(){$("dailyLabel").textContent=store.get("day:"+DAY,null)?"Today's card":"Daily card";
+  const best=store.get("best",0);$("endlessBest").textContent=best?`Your best run: ${fmtInt(best)} pts · 3 knockdowns and you're out`:"Bout after bout · 3 knockdowns and you're out"}
+renderStart();
+function show(s){["scrStart","scrBout","scrEnd"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0)}
+
+/* Scale */
+function setAngle(deg){angle=deg;const th=deg*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
+  $("beam").setAttribute("transform",`rotate(${deg} 180 62)`);
+  $("panL").setAttribute("transform",`translate(${180-120*c} ${62-120*s})`);
+  $("panR").setAttribute("transform",`translate(${180+120*c} ${62+120*s})`)}
+function animateTo(target){cancelAnimationFrame(animId);if(reduce){setAngle(target);return}
+  const start=angle,t0=performance.now();
+  const step=now=>{const t=(now-t0)/1000;if(t>=1.9){setAngle(target);return}
+    setAngle(target+(start-target)*Math.exp(-3*t)*Math.cos(9*t));animId=requestAnimationFrame(step)};animId=requestAnimationFrame(step)}
+function txt(x,y,size,content,fill){const t=document.createElementNS(SVGNS,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("font-size",size);
+  t.setAttribute("text-anchor","middle");if(fill){t.setAttribute("fill",fill);t.setAttribute("font-family","Big Shoulders Display, Impact, sans-serif");t.setAttribute("font-weight","900")}t.textContent=content;return t}
+function drawPans(b,n){const L=document.querySelector("#panL .load"),R=document.querySelector("#panR .load");L.textContent="";R.textContent="";
+  L.appendChild(txt(0,68,42,b.h.emoji));
+  const vis=Math.min(n,30);let k=0,row=0;
+  for(;k<vis;row++){const inRow=Math.min(6-Math.min(row,3),vis-k);for(let c=0;c<inRow;c++,k++)R.appendChild(txt((c-(inRow-1)/2)*15,66-row*13,15,b.l.emoji))}
+  if(n>30)R.appendChild(txt(0,66-row*13-4,18,"+"+(n-30),"var(--yellow)"))}
+
+/* Calls */
+const getN=()=>{const v=parseInt(String($("guess").value).replace(/\D/g,""),10);return Math.max(1,Math.min(999,isNaN(v)?1:v))};
+function setN(n){$("guess").value=Math.max(1,Math.min(999,n));drawPans(card[bi],getN())}
+["m10","m1","p1","p10"].forEach((id,i)=>$(id).onclick=()=>setN(getN()+[-10,-1,1,10][i]));
+$("guess").addEventListener("input",()=>{$("guess").value=String($("guess").value).replace(/\D/g,"").slice(0,3);if($("guess").value)drawPans(card[bi],getN())});
+document.addEventListener("keydown",e=>{if($("scrBout").hidden||!$("howModal").hidden)return;
+  if(phase==="call"){if(e.key==="ArrowUp"||e.key==="ArrowRight"){e.preventDefault();setN(getN()+(e.shiftKey?10:1))}
+    else if(e.key==="ArrowDown"||e.key==="ArrowLeft"){e.preventDefault();setN(getN()-(e.shiftKey?10:1))}
+    else if(e.key==="Enter"){e.preventDefault();call()}}
+  else if(phase==="reveal"&&e.key==="Enter"){e.preventDefault();next()}});
+
+/* Endless bouts: random division, no fighter repeats within the last few bouts */
+function nextEndlessBout(){for(let t=0;t<60;t++){const b=makeBout(run.rng,DIVISIONS[Math.floor(run.rng()*DIVISIONS.length)],run.used);
+    if(b){while(run.used.size>16)run.used.delete(run.used.values().next().value);return b}}
+  run.used.clear();return makeBout(run.rng,DIVISIONS[0],run.used)}
+function startCard(m){mode=m;bi=0;results=[];
+  if(m==="endless"){run={score:0,lives:LIVES,used:new Set(),rng:rng(Math.floor(Math.random()*1e9)),newBest:false};card=[nextEndlessBout()]}else card=DAILY;
+  show("scrBout");renderBout()}
+function renderRun(){const rb=$("runbar");rb.hidden=mode!=="endless";if(mode!=="endless")return;
+  $("runScore").textContent=`Score ${fmtInt(run.score)}`;
+  const lv=$("runLives");lv.textContent="";for(let i=0;i<LIVES;i++){const g=document.createElement("i");g.className=i<run.lives?"on":"";lv.appendChild(g)}
+  lv.setAttribute("aria-label",`${run.lives} of ${LIVES} knockdowns left`);
+  $("runBest").textContent=`Best ${fmtInt(Math.max(store.get("best",0),run.score))}`}
+function renderBout(){const b=card[bi];phase="call";
+  $("boutNo").textContent=mode==="endless"?`Bout ${bi+1}`:`Bout ${bi+1} / ${card.length}`;$("cat").textContent=b.div.label;
+  $("hEmoji").textContent=b.h.emoji;$("hName").textContent=b.h.name;$("lEmoji").textContent=b.l.emoji;$("lName").textContent=b.l.name;
+  $("hWeight").hidden=true;$("lWeight").hidden=true;$("lTotal").hidden=true;$("nTag").textContent="?";
+  const q=$("question");q.textContent="How many ";const e1=document.createElement("em");e1.textContent=b.l.plural;q.append(e1," weigh as much as one ");
+  const e2=document.createElement("em");e2.textContent=inSentence(b.h);q.append(e2,"?");
+  $("controls").hidden=false;$("reveal").hidden=true;$("guess").value="1";cancelAnimationFrame(animId);setAngle(0);drawPans(b,1);renderRun();startTimer();
+  setTimeout(()=>$("guess").focus({preventScroll:true}),30)}
+function startTimer(){clearInterval(timerId);deadline=Date.now()+SECS*1000;tick();timerId=setInterval(tick,200)}
+function tick(){const left=Math.max(0,deadline-Date.now());$("clock").textContent=Math.ceil(left/1000);$("clock").classList.toggle("low",left<8000);
+  if(left<=0){clearInterval(timerId);call()}}
+function call(){if(phase!=="call")return;clearInterval(timerId);weighSolo(getN())}
+$("callBtn").onclick=call;
+
+function setVerdict(t){const v=$("verdict");v.textContent=t;v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop")}
+function facts(parts){const f=$("facts");f.textContent="";parts.forEach(p=>{if(typeof p==="string")f.append(p);else{const e=document.createElement("b");e.textContent=p.b;f.append(e)}})}
+function weighSolo(n){const b=card[bi],p=scoreOf(n,b.ratio),best=bestN(b.ratio);phase="reveal";
+  $("controls").hidden=true;$("reveal").hidden=false;
+  $("hWeight").hidden=false;$("lWeight").hidden=false;$("hWeight").textContent=fmtG(b.h.g);$("lWeight").textContent=fmtG(b.l.g);
+  $("nTag").textContent=n;drawPans(b,n);
+  document.querySelector("#panL .load").appendChild(txt(0,110,15,metric(b.h.g),"var(--ink)"));
+  document.querySelector("#panR .load").appendChild(txt(0,110,15,metric(n*b.l.g),"var(--ink)"));
+  {const t=$("lTotal");t.hidden=false;t.textContent="";const a=document.createElement("span");a.textContent=`${n} ${n===1?inSentence(b.l):b.l.plural} =`;
+   const c=document.createElement("span");c.textContent=fmtG(n*b.l.g);t.append(a,c)}
+  animateTo(Math.max(-22,Math.min(22,Math.log(n/b.ratio)*30)));
+  let v=verdictOf(p),extra="";
+  if(mode==="endless"){run.score+=p;if(p<KD){run.lives--;v=run.lives>0?"Knockdown!":"Knocked out!";extra=` Under ${KD} points costs a knockdown.`}renderRun()}
+  setVerdict(v);
+  facts(["It takes ",{b:num(b.ratio,1)}," "+b.l.plural+" to balance one "+inSentence(b.h)+". You called ",{b:String(n)},", worth ",{b:p+" pts"},". "+(n===best?"That's the best possible call.":"Best call: "+best+".")+extra]);
+  results.push({h:b.h.name,l:b.l.plural,he:b.h.emoji,le:b.l.emoji,ratio:b.ratio,n,p});
+  $("nextBtn").textContent=mode==="endless"?(run.lives>0?"Next bout":"See your run"):(bi<card.length-1?"Next bout":"Final bell");
+  setTimeout(()=>$("nextBtn").focus({preventScroll:true}),40)}
+function next(){if(mode==="endless"){if(run.lives<=0)return finish();card.push(nextEndlessBout());bi++;return renderBout()}
+  bi++;if(bi<card.length)renderBout();else finish()}
+$("nextBtn").onclick=next;
+
+/* End */
+function finish(){phase="end";clearInterval(timerId);
+  if(mode==="daily"){const total=results.reduce((s,r)=>s+r.p,0);store.set("day:"+DAY,{results});
+    const st=store.get("stats",{played:0,streak:0,last:null});const y=new Date(NOW);y.setDate(y.getDate()-1);
+    if(st.last!==DAY){st.streak=st.last===dayKey(y)?st.streak+1:1;st.played++;st.last=DAY;store.set("stats",st)}
+    if(db)db.doc("plays/"+DAY+"_"+PID).set({day:DAY,p:results.map(r=>r.p),total,t:Date.now()}).catch(()=>{})}
+  else{const best=store.get("best",0);run.newBest=run.score>best;if(run.newBest)store.set("best",run.score)}
+  renderStart();showEnd()}
+function line(t,sub,p){const row=document.createElement("div");row.className="sumitem";const a=document.createElement("div");
+  const x=document.createElement("div");x.className="t";x.textContent=t;const y=document.createElement("div");y.className="note";y.textContent=sub;a.append(x,y);
+  const z=document.createElement("div");z.className="p";z.textContent=p;row.append(a,z);return row}
+function showEnd(saved){show("scrEnd");const L=$("endList");L.textContent="";$("copyMsg").textContent="";
+  const rs=saved||results;
+  if(mode==="endless"){const shown=rs.slice(-10);
+    $("endKicker").textContent=`Endless run · ${rs.length} ${rs.length===1?"bout":"bouts"}`;
+    $("endTitle").textContent=run.newBest?"New personal best!":`Knocked out in bout ${rs.length}`;
+    $("endBig").textContent=`${fmtInt(run.score)} pts`;
+    shown.forEach(r=>L.appendChild(line(`${r.he} ${r.h} vs ${r.le} ${r.l}`,`You called ${r.n} · exact ${num(r.ratio,1)}`,r.p)));
+    $("shareText").textContent=`WEIGH-IN Endless 🥊 ${fmtInt(run.score)} pts · ${rs.length} bouts\n${rs.slice(-15).map(r=>squareOf(r.p)).join("")}`;
+    $("endNote").textContent=(rs.length>10?"Showing your last 10 bouts. ":"")+`Your best run: ${fmtInt(store.get("best",0))} pts.`;
+    $("rematchBtn").textContent="Go again";return}
+  const total=rs.reduce((s,r)=>s+r.p,0);
+  $("endKicker").textContent=`Daily card #${DAYNUM}`;$("endTitle").textContent=rankOf(total);$("endBig").textContent=`${total}/500`;
+  rs.forEach(r=>L.appendChild(line(`${r.he} ${r.h} vs ${r.le} ${r.l}`,`You called ${r.n} · exact ${num(r.ratio,1)}`,r.p)));
+  $("shareText").textContent=`WEIGH-IN #${DAYNUM} 🥊 ${total}/500\n${rs.map(r=>squareOf(r.p)).join("")}`;
+  const st=store.get("stats",{played:0,streak:0});const beat=others.length?` You beat ${Math.round(100*others.filter(o=>o<total).length/others.length)}% of today's fighters.`:"";
+  const mid=new Date(NOW);mid.setHours(24,0,0,0);const mins=Math.max(1,Math.round((mid-Date.now())/6e4));
+  $("endNote").textContent=`Cards played: ${st.played} · streak: ${st.streak}.${beat} Next card in ${Math.floor(mins/60)} h ${mins%60} min.`;
+  $("rematchBtn").textContent="Play endless"}
+$("copyBtn").onclick=()=>{const t=$("shareText").textContent;
+  const sel=()=>{const r=document.createRange();r.selectNodeContents($("shareText"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Selected. Press Ctrl/⌘+C to copy."};
+  try{navigator.clipboard.writeText(t).then(()=>{$("copyMsg").textContent="Copied."},sel)}catch(e){sel()}};
+
+/* Menu */
+$("dailyBtn").onclick=()=>{const done=store.get("day:"+DAY,null);if(done&&Array.isArray(done.results)){mode="daily";showEnd(done.results);return}startCard("daily")};
+$("endlessBtn").onclick=()=>startCard("endless");
+$("homeBtn").onclick=()=>show("scrStart");
+$("rematchBtn").onclick=()=>startCard("endless");
+$("howBtn").onclick=()=>{$("howModal").hidden=false;$("howClose").focus()};$("howClose").onclick=()=>{$("howModal").hidden=true};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("howModal").hidden=true});
+setAngle(0);
+
+/* Today's other players (daily card only) */
+(async()=>{try{db=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){db=null}
+  if(!db){$("liveNote").textContent="Your scores are saved on this device.";return}
+  const fail=()=>{$("liveNote").textContent="Today's scores can't be reached right now. You can still play."};
+  const to=setTimeout(fail,10000);
+  try{db.collection("plays").where("day","==",DAY).onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(to);
+      others=[];snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.total==="number"&&d.id!==DAY+"_"+PID)others.push(v.total)});
+      const n=others.length;$("liveNote").textContent=n?`${n} ${n===1?"fighter has":"fighters have"} played today's card. Average: ${Math.round(others.reduce((a,b)=>a+b,0)/n)}/500.`:"Nobody has played today's card yet. Be the first.";
+    },()=>{clearTimeout(to);fail()})}catch(e){clearTimeout(to);fail()}})();
+</script>
+
+</body>
+</html>
